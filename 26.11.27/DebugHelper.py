@@ -1,5 +1,6 @@
 import inspect
 import os
+import random
 
 
 class color:
@@ -10,11 +11,15 @@ class color:
     white = "\033[0m"
     pink = "\033[95m"
     teal = "\033[96m"
+    rdc = [green, red, yellow, blue, pink, teal]
 
 
-def log(message: str, col: str = color.white) -> None:
+def log(message: str, col: str = None) -> None:
     frame = inspect.stack()[1]
     filename = os.path.basename(frame.filename)
-    lineno = frame.lineno
+    line = frame.lineno
 
-    print(f"{col}[{filename}:{lineno}] Log : {message}{color.white}")
+    if col is None:
+        col = random.choice(color.rdc)
+
+    print(f"{col}[{filename}:{line}] Log.{message}{color.white}")

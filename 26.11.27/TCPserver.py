@@ -1,22 +1,22 @@
-from ctypes import Structure, c_char, c_int8, c_int16, c_int, c_float, c_double, c_bool, sizeof
+import ctypes # from ctypes import *
 import socket
 import time
 import pymysql
 from DebugHelper import log, color
 
-class machinedata(Structure):
+class machinedata(ctypes.Structure):
     _fields_ = [
-        ("type_bool",   c_bool),    # 1byte
-        ("type_char",   c_char),    # 1byte
-        ("type_int8",   c_int8),    # 1byte
-        ("pd_int8",     c_int8),    # 1byte padding
-        ("type_int16",  c_int16),   # 2byte
-        ("pd_int16",    c_int16),   # 2byte padding
-        ("type_int",    c_int),     # 4byte
-        ("type_float",  c_float),   # 4byte
-        ("type_double", c_double),  # 8byte
+        ("type_bool",   ctypes.c_bool),    # 1byte
+        ("type_char",   ctypes.c_char),    # 1byte
+        ("type_int8",   ctypes.c_int8),    # 1byte
+        ("pd_int8",     ctypes.c_int8),    # 1byte padding
+        ("type_int16",  ctypes.c_int16),   # 2byte
+        ("pd_int16",    ctypes.c_int16),   # 2byte padding
+        ("type_int",    ctypes.c_int),     # 4byte
+        ("type_float",  ctypes.c_float),   # 4byte
+        ("type_double", ctypes.c_double),  # 8byte
         ]
-
+# int8 -> short
 HOST = "0.0.0.0"
 PORT = 1234
 
@@ -32,7 +32,7 @@ def query_command(conn, command, is_method = None, params = None):
     conn.commit()
 
 try:
-    log("Try Connecting Server...", color.green)
+    log("Server : Try Connecting...", color.green)
 
     server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     server.bind((HOST, PORT))
@@ -41,13 +41,13 @@ try:
     cli, adr = server.accept()
 
 except Exception as e:
-    log(f"Server Connecting fail!! {e}", color.red)
+    log(f"Server : Connecting fail!! {e}", color.red)
 
 else:
-    log("Server Connecting Complete!! :D", color.green)
+    log("Server : Connecting Complete!! :D", color.green)
 
     try:
-        log("Try Connecting DB...", color.green)
+        log("DB : Try Connecting...", color.green)
 
         conn = pymysql.connect(
             host    = "127.0.0.1",
@@ -58,10 +58,10 @@ else:
         )
 
     except Exception as e:
-        log(f"DB Connecting fail!! {e}", color.red)
+        log(f"DB : Connecting fail!! {e}", color.red)
 
     else:
-        log("DB Connecting Complete!! :D", color.green)
+        log("DB : Connecting Complete!! :D", color.green)
 
         query_command(conn, "USE testdb4;")
         query_command(conn, """
@@ -85,7 +85,6 @@ else:
                                 ADD COLUMN IF NOT EXISTS type_int INT,
                                 ADD COLUMN IF NOT EXISTS type_float FLOAT,
                                 ADD COLUMN IF NOT EXISTS type_double DOUBLE;""")
-        query_command(conn,"DESC machine_data;")
 
         while True:
             data = cli.recv(24)
@@ -130,6 +129,8 @@ else:
             for row in result:
                 created_at = row[0].strftime("%Y-%m-%d %H:%M:%S")
                 print(created_at, *row[1:])
+                #log(f"{created_at, *row[1:]}")
+
 
             time.sleep(1)
 
@@ -137,9 +138,10 @@ finally:
     query_command(conn, "DROP TABLE IF EXISTS testdb4.machine_data;")
     if conn is not None:
         conn.close()
+        log("DB : Shutdown", color.green)
     if cli is not None:
         cli.close()
+        log("Client : Shutdown", color.green)
     if server is not None:
         server.close()
-
-    log("Server Close", color.pink)
+        log("Server : Shutdown", color.green)
