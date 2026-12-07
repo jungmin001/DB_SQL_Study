@@ -1,4 +1,3 @@
-
 import colorsys
 import math
 import os
@@ -6,7 +5,6 @@ import random
 import shutil
 import sys
 import time
-from bisect import bisect_right
 
 FPS = 60
 PITCH = 0.15                                   # 카메라가 내려다보는 각도(라디안)
@@ -445,6 +443,7 @@ class Scene:
                     sh = clamp(0.50 + 0.60 * lam)
                     s.put(sx, sy, "+*#@"[min(3, int(sh * 3.99))], mul((255, 218, 100), 0.65 + 0.5 * sh))
 
+        self.message(s, t)
         return s
 
     # ---- 배경/연출 --------------------------------------------------
@@ -491,6 +490,8 @@ class Scene:
         if t < 9:
             return 0
         spaced = "   ".join(" ".join(wd) for wd in MESSAGE.split())
+        if len(spaced) > self.w:
+            spaced = MESSAGE
         total = len(MESSAGE.replace(" ", ""))
         n_show = min(total, int((t - 9) / 0.12) + 1)
         x0, y, c = self.cx - len(spaced) // 2, self.h - 3, 0
@@ -543,23 +544,34 @@ class Keyboard:
 
 
 def main():
+    if not sys.stdin.isatty() or not sys.stdout.isatty():
+        print("터미널에서 직접 실행해 주세요.")
+        return
     enable_vt()
     try:
         sys.stdout.reconfigure(encoding="utf-8")
     except Exception:
         pass
     out, kb = sys.stdout, Keyboard()
-    out.write("\x1b[?1049h\x1b[?25l\x1b[2J")
-    scene, t0 = None, time.perf_counter()
-    last, fps = t0, float(FPS)
     try:
+        out.write("\x1b[?1049h\x1b[?25l\x1b[2J")
+        scene, t0 = None, time.perf_counter()
+        last, fps = t0, float(FPS)
         while True:
             now = time.perf_counter()
             dt = max(now - last, 1e-3)
             last = now
             fps = fps * 0.9 + 0.1 / dt
             cols, lines = shutil.get_terminal_size((100, 40))
-            w, h = max(40, cols - 1), max(24, lines)
+            w, h = cols - 1, lines
+            if w < 40 or h < 24:
+                scene = None
+                out.write("\x1b[0m\x1b[2J\x1b[H" + "Resize terminal (41x24 minimum)"[:max(0, w)])
+                out.flush()
+                if kb.quit_pressed():
+                    break
+                time.sleep(0.1)
+                continue
             if scene is None or (scene.w, scene.h) != (w, h):
                 scene = Scene(w, h)
                 out.write("\x1b[2J")
@@ -573,9 +585,11 @@ def main():
     except KeyboardInterrupt:
         pass
     finally:
-        kb.close()
-        out.write("\x1b[0m\x1b[?25h\x1b[?1049l")
-        out.flush()
+        try:
+            kb.close()
+        finally:
+            out.write("\x1b[0m\x1b[?25h\x1b[?1049l")
+            out.flush()
 
 
 if __name__ == "__main__":
