@@ -42,7 +42,9 @@ def handle_client(cli, addr):
             port = 3306,                            # Port number
             user = "root",                          # user name
             password = "0842",                      # password
-            database = "testdb4"                    # database name
+            database = "testdb4",                   # database name
+            read_timeout = None,                    # reading timeout
+            write_timeout = None                    # data usage limit for connecting
         )
 
         while True:
@@ -117,11 +119,9 @@ def handle_client(cli, addr):
                     bit = machine.t_uint8           # uint8 value
 
                     print("________________\n|", end = "")
-
                     for i in range(7, -1, -1):      # print bit representation
                         j = 1 << i
                         print(f"{'1' if bit & j else '0'}", end = "|")
-
                     print(f" : {bit}\n￣￣￣￣￣￣￣￣")
 
             time.sleep(1)                           # stop for 1 second
