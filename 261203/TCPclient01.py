@@ -18,9 +18,9 @@ class machinedata(Structure):
 
 HOST = "127.0.0.1"              # IP declaration and initialization
 PORT = 1111                     # Port declaration and initialization
-
-e_location = None           # current step        
-machine = machinedata()     # inserted data structure variable initialization
+a = 0
+e_location = None               # current step        
+machine = machinedata()         # inserted data structure variable initialization
 
 try:
     client = socket.socket(socket.AF_INET,      # IPv4
@@ -28,23 +28,26 @@ try:
     client.connect((HOST, PORT))                # connect to the server
 
     for i in range(10):
-        # generate random data inserted in to the structure
-        machine.t_bool      = random.choice([False, True])
-        machine.t_uint8     = 1 << i if i < 8 else (0 if i % 2 == 0 else 255)
-        machine.t_short     = random.randint(0, 10000)
-        machine.t_int       = random.randint(-210000, 210000)
-        machine.t_float     = random.uniform(0.0, 1000.0)
-        machine.t_double    = random.uniform(0.0, 100000.0)
+        while True:
+            # generate random data inserted in to the structure
+            machine.t_bool      = random.choice([False, True])
+            machine.t_uint8     = 1 << i if i < 8 else (0 if i % 2 == 0 else 255)
+            machine.t_short     = random.randint(0, 10000)
+            machine.t_int       = random.randint(-210000, 210000)
+            machine.t_float     = random.uniform(0.0, 1000.0)
+            machine.t_double    = random.uniform(0.0, 100000.0)
 
-        client.sendall(bytes(machine))          # send the structure data to the server
-        print(machine.t_bool,                   # print the data sent to the server
-            machine.t_uint8, 
-            machine.t_short, 
-            machine.t_int, 
-            machine.t_float, 
-            machine.t_double)
+            client.sendall(bytes(machine))          # send the structure data to the server
+            print(machine.t_bool,                   # print the data sent to the server
+                machine.t_uint8, 
+                machine.t_short, 
+                machine.t_int, 
+                machine.t_float, 
+                machine.t_double)
 
-        time.sleep(1)                           # stop for 1 second
+            a += 1
+            print(f"{a}번째 데이터 전송 완료")
+            time.sleep(0.5)                           # stop for 1 second
 
 
 except Exception as e:                          # error handling

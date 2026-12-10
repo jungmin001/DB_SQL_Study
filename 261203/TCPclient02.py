@@ -44,7 +44,7 @@ try:
             machine.t_float, 
             machine.t_double)
 
-        time.sleep(1)                           # stop for 1 second
+        time.sleep(0.5)                           # stop for 1 second
 
 
 except Exception as e:                          # error handling

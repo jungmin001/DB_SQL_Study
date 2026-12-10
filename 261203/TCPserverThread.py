@@ -19,32 +19,29 @@ class machinedata(Structure):
         ]
 
 
-HOST = "0.0.0.0"    # IP declaration and initialization
-PORT = 1111         # Port declaration and initialization
+HOST = "0.0.0.0"                 # IP declaration and initialization
+PORT = 1111                      # Port declaration and initialization
 
-server = None       # server variable declaration and initialization
-e_location = None   # error location variable
-conn = None         # DB connection location
+server = None                    # server variable declaration and initialization
+e_location = None                # error location variable
+conn = None                      # DB connection location
 
-print_lock = threading.Lock()   # console output lock
+print_lock = threading.Lock()    # console output lock
 
 
 # client thread function
 def handle_client(cli, addr):
 
-    conn = None
-    e_location = None
-
     try:
-        e_location = "DB"                           # current step
-        conn = pymysql.connect(                     # DB connection
-            host = "127.0.0.1",                     # IP address
-            port = 3306,                            # Port number
-            user = "root",                          # user name
-            password = "0842",                      # password
-            database = "testdb4",                   # database name
-            read_timeout = None,                    # reading timeout
-            write_timeout = None                    # data usage limit for connecting
+        e_location = "DB"        # current step
+        conn = pymysql.connect(  # DB connection
+            host = "127.0.0.1",  # IP address
+            port = 3306,         # Port number
+            user = "root",       # user name
+            password = "0842",   # password
+            database = "testdb4",# database name
+            read_timeout = None, # reading timeout
+            write_timeout = None # data usage limit for connecting
         )
 
         while True:
@@ -64,7 +61,7 @@ def handle_client(cli, addr):
             while len(data) < sizeof(machinedata):
                 chunk = cli.recv(sizeof(machinedata) - len(data))
 
-                if not chunk:                      # client disconnected
+                if not chunk:                       # client disconnected
                     break
 
                 data.extend(chunk)
@@ -104,16 +101,15 @@ def handle_client(cli, addr):
                 cur.execute("SELECT * FROM machine_data WHERE id = LAST_INSERT_ID();")
                 result = cur.fetchall()
 
-            # prevent console output from overlapping
-            with print_lock:
+            with print_lock:                        # prevent console output from overlapping
 
                 e_location = "Time sort"            # current step
                 for row in result:
-                    created_at = row[0].strftime("%Y-%m-%d %H:%M:%S")
+                    date = row[0].strftime("%Y-%m-%d %H:%M:%S")
 
                     print(f"\nClient : {addr}")
                     print(f"Thread : {threading.current_thread().name}")
-                    print(created_at, *row[1:])
+                    print(date, *row[1:])
 
                     e_location = "bit"              # current step
                     bit = machine.t_uint8           # uint8 value
@@ -124,7 +120,7 @@ def handle_client(cli, addr):
                         print(f"{'1' if bit & j else '0'}", end = "|")
                     print(f" : {bit}\n￣￣￣￣￣￣￣￣")
 
-            time.sleep(1)                           # stop for 1 second
+            #time.sleep(1)                           # stop for 1 second
 
     except Exception as e:                          # error handling
         log(f"{addr} | {e_location}: Error! | error details : {e}", color.red)
@@ -141,10 +137,10 @@ def handle_client(cli, addr):
 
 try:
     e_location = "SERVER"                           # current step
-    server = socket.socket(socket.AF_INET,           # IPv4
-                           socket.SOCK_STREAM)       # TCP
+    server = socket.socket(socket.AF_INET,          # IPv4
+                           socket.SOCK_STREAM)      # TCP
 
-    server.bind((HOST, PORT))                        # server binding
+    server.bind((HOST, PORT))                       # server binding
     server.listen()
 
     e_location = "DB"                               # current step

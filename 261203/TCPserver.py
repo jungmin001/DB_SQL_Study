@@ -131,17 +131,17 @@ try:
             print(f"{'1' if bit & j else '0'}", end = "|")
         print(f" : {bit}\n￣￣￣￣￣￣￣￣")
         
-        time.sleep(1)                               # stop for 1 second
+        #time.sleep(0.01)                               # stop for 1 second
 
-    e_location = "Delete Table"                     # current step
-    with conn.cursor() as cur:                      # delete the table if exists
-        cur.execute("DROP TABLE IF EXISTS machine_data;")
-        conn.commit()
 
 except Exception as e:                              # error handling
     log(f"{e_location}: Error! | error details : {e}", color.red)
 
 finally:
+    e_location = "Delete Table"                     # current step
+    with conn.cursor() as cur:                      # delete the table if exists
+        cur.execute("DROP TABLE machine_data;")
+        conn.commit()
     if server is not None:      # close the server socket
         server.close()
     if cli is not None:         # close the client socket
